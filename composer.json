@@ -1,0 +1,66 @@
+{
+    "name": "hermaily/hermaily-mailer",
+    "description": "Hermaily transport for Symfony Mailer and Laravel: send email through the Hermaily API or SMTP relay, and verify Hermaily webhooks.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["hermaily", "mailer", "email", "symfony", "laravel", "transport", "webhook"],
+    "homepage": "https://hermaily.com/docs/",
+    "authors": [
+        {
+            "name": "David Marín Carreño",
+            "homepage": "https://davefx.com"
+        }
+    ],
+    "support": {
+        "docs": "https://hermaily.com/docs/",
+        "email": "soporte@hermaily.com"
+    },
+    "require": {
+        "php": ">=8.1",
+        "symfony/http-client": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-client-contracts": "^3.0",
+        "symfony/mailer": "^6.4 || ^7.0 || ^8.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "orchestra/testbench": "^8.22 || ^9.0 || ^10.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.0",
+        "symfony/config": "^6.4 || ^7.0 || ^8.0",
+        "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+        "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0"
+    },
+    "suggest": {
+        "symfony/http-kernel": "To register HermailyMailerBundle in a Symfony application",
+        "illuminate/mail": "Laravel 10, 11 or 12: the service provider is auto-discovered"
+    },
+    "autoload": {
+        "psr-4": {
+            "Hermaily\\Mailer\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Hermaily\\Mailer\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Hermaily\\Mailer\\Laravel\\HermailyServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

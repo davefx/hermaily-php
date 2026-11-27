@@ -1,0 +1,14 @@
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    tmpDir: .phpstan.cache
+    ignoreErrors:
+        # setRequireTls()/isTlsRequired() exist only since Symfony 7.1; the check keeps Symfony 6.4 working.
+        -
+            identifier: function.alreadyNarrowedType
+            paths:
+                - src/Transport/HermailySmtpTransport.php
+                - tests/Transport/HermailySmtpTransportTest.php
+            reportUnmatched: false
