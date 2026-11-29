@@ -7,7 +7,6 @@ namespace Hermaily\Mailer\Transport;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Envelope;
-use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Header\TagHeader;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
@@ -51,7 +50,7 @@ final class HermailySmtpTransport extends EsmtpTransport
     }
 
     /**
-     * Hermaily reads the tag of an SMTP message from X-Hermaily-Tag.
+     * Hermaily reads the tags of an SMTP message from X-Hermaily-Tag headers (one per tag).
      */
     private function addHermailyHeaders(Message $message): void
     {
@@ -62,12 +61,11 @@ final class HermailySmtpTransport extends EsmtpTransport
                 $tags[] = $header->getValue();
             }
         }
-        if (\count($tags) > 1) {
-            throw new TransportException('Hermaily allows only one tag per email.');
-        }
         if ($tags) {
             $headers->remove('X-Tag');
-            $headers->addTextHeader('X-Hermaily-Tag', $tags[0]);
+            foreach (array_unique($tags) as $tag) {
+                $headers->addTextHeader('X-Hermaily-Tag', $tag);
+            }
         }
     }
 }

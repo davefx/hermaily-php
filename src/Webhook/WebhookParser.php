@@ -74,6 +74,10 @@ final class WebhookParser
         $to = \is_array($m['to'] ?? null) ? array_values(array_filter($m['to'], 'is_string')) : [];
         $metadata = \is_array($m['metadata'] ?? null) ? $m['metadata'] : [];
         $tag = $m['tag'] ?? null;
+        $tags = \is_array($m['tags'] ?? null) ? array_values(array_filter($m['tags'], 'is_string')) : [];
+        if (!$tags && \is_string($tag) && '' !== $tag) {
+            $tags = [$tag];
+        }
 
         /** @var array<string, mixed> $metadata */
         return new WebhookMessage(
@@ -84,6 +88,7 @@ final class WebhookParser
             \is_string($tag) ? $tag : null,
             $metadata,
             self::str($m['stream'] ?? null),
+            $tags,
         );
     }
 

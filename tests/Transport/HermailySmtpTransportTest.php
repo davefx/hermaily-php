@@ -6,7 +6,6 @@ namespace Hermaily\Mailer\Tests\Transport;
 
 use Hermaily\Mailer\Transport\HermailySmtpTransport;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TagHeader;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
@@ -66,14 +65,21 @@ final class HermailySmtpTransportTest extends TestCase
         self::assertTrue($email->getHeaders()->has('X-Metadata-order_id'));
     }
 
-    public function testMoreThanOneTagIsRejected(): void
+    public function testEveryTagBecomesItsOwnHermailyTagHeader(): void
     {
         $email = (new Email())->from('a@acme.example')->to('b@example.com')->subject('s')->text('t');
-        $email->getHeaders()->add(new TagHeader('a'));
-        $email->getHeaders()->add(new TagHeader('b'));
+        $email->getHeaders()->add(new TagHeader('orders'));
+        $email->getHeaders()->add(new TagHeader('urgent'));
 
-        $this->expectException(TransportException::class);
         $this->prepare(new HermailySmtpTransport('k'), $email);
+
+        $values = [];
+        foreach ($email->getHeaders()->all('X-Hermaily-Tag') as $header) {
+            self::assertInstanceOf(\Symfony\Component\Mime\Header\HeaderInterface::class, $header);
+            $values[] = $header->getBodyAsString();
+        }
+        self::assertSame(['orders', 'urgent'], $values);
+        self::assertFalse($email->getHeaders()->has('X-Tag'));
     }
 
     private function prepare(HermailySmtpTransport $t, Email $email): void

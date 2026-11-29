@@ -160,10 +160,8 @@ final class HermailyApiTransport extends AbstractApiTransport
             }
         }
 
-        if (\count($tags) > 1) {
-            throw new TransportException('Hermaily allows only one tag per email.');
-        }
-        $payload['tag'] = $tags[0] ?? null;
+        // Hermaily keeps up to 10 tags per message, in order; it answers 422 "validation" beyond that.
+        $payload['tags'] = array_values(array_unique($tags));
         $payload['headers'] = $headers;
         $payload['metadata'] = $metadata;
 

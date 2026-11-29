@@ -88,8 +88,8 @@ MAIL_MAILER=hermaily
 HERMAILY_API_KEY=hm_...
 ```
 
-Los Mailables funcionan como siempre; `->tag('bienvenida')` y `->metadata('user_id', '7')` pasan a ser el `tag` y los
-`metadata` de Hermaily. Para SMTP, usa el mailer `smtp` de Laravel con host `smtp.hermaily.com`, puerto `587`, usuario
+Los Mailables funcionan como siempre; `->tag('bienvenida')` y `->metadata('user_id', '7')` pasan a ser las `tags` y los
+`metadata` de Hermaily (llama a `->tag()` varias veces para poner varias). Para SMTP, usa el mailer `smtp` de Laravel con host `smtp.hermaily.com`, puerto `587`, usuario
 `apikey` y tu clave de API como contraseña.
 
 ## Qué se envía
@@ -104,7 +104,7 @@ El transporte de API construye la petición nativa (ver https://hermaily.com/ope
 | asunto, texto, HTML | `subject`, `text`, `html` |
 | adjuntos | `attachments[]` con `filename`, `content` en base64 y `content_type` |
 | partes en línea (`embed()`, `asInline()`) | lo mismo, más `content_id` (refiérete a ellas con `cid:...`) |
-| `TagHeader` | `tag` (solo una por mensaje) |
+| `TagHeader` (uno o varios) | `tags` (hasta 10 por mensaje, en orden y sin repetidas) |
 | `MetadataHeader` | `metadata` |
 | `X-Hermaily-Stream: broadcast` | `stream` |
 | `X-Hermaily-Track-Opens` / `X-Hermaily-Track-Clicks: true\|false` | `track_opens` / `track_clicks` |
@@ -118,7 +118,7 @@ La clave va en `Authorization: Bearer`. Una respuesta `202` fija el id del mensa
 Un `202` significa aceptado, no entregado. Si todos los destinatarios están en la lista de supresión, Hermaily responde
 igualmente `202` (estado `suppressed`) y no se envía nada; sigue los mensajes con webhooks.
 
-Por SMTP, un `TagHeader` se convierte en `X-Hermaily-Tag`, y `X-Hermaily-Stream: broadcast` elige el flujo masivo. El
+Por SMTP, cada `TagHeader` se convierte en una cabecera `X-Hermaily-Tag`, y `X-Hermaily-Stream: broadcast` elige el flujo masivo. El
 relay SMTP no tiene campo de metadatos ni reescribe enlaces (no hay seguimiento de clics); para eso, usa la API.
 
 ## Webhooks

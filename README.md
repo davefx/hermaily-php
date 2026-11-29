@@ -86,7 +86,7 @@ MAIL_MAILER=hermaily
 HERMAILY_API_KEY=hm_...
 ```
 
-Mailables work as usual; `->tag('welcome')` and `->metadata('user_id', '7')` become Hermaily's `tag` and `metadata`.
+Mailables work as usual; `->tag('welcome')` and `->metadata('user_id', '7')` become Hermaily's `tags` and `metadata` (call `->tag()` several times for several tags).
 For SMTP, use Laravel's built-in `smtp` mailer with host `smtp.hermaily.com`, port `587`, username `apikey` and your
 API key as password.
 
@@ -102,7 +102,7 @@ The API transport builds the native request (see https://hermaily.com/openapi.ya
 | Subject, text body, HTML body | `subject`, `text`, `html` |
 | attachments | `attachments[]` with `filename`, base64 `content` and `content_type` |
 | inline parts (`embed()`, `asInline()`) | the same, plus `content_id` (reference it as `cid:...`) |
-| `TagHeader` | `tag` (only one per message) |
+| `TagHeader` (one or more) | `tags` (up to 10 per message, in order, duplicates removed) |
 | `MetadataHeader` | `metadata` |
 | `X-Hermaily-Stream: broadcast` | `stream` |
 | `X-Hermaily-Track-Opens` / `X-Hermaily-Track-Clicks: true\|false` | `track_opens` / `track_clicks` |
@@ -116,7 +116,7 @@ The key goes in `Authorization: Bearer`. A `202` answer sets the message id; any
 A `202` means accepted, not delivered. If every recipient is on the suppression list, Hermaily still answers `202`
 (status `suppressed`) and nothing is sent; follow messages with webhooks.
 
-Over SMTP, a `TagHeader` becomes `X-Hermaily-Tag`, and `X-Hermaily-Stream: broadcast` selects the broadcast stream.
+Over SMTP, each `TagHeader` becomes an `X-Hermaily-Tag` header, and `X-Hermaily-Stream: broadcast` selects the broadcast stream.
 The SMTP relay has no metadata field and does not rewrite links (no click tracking); use the API for those.
 
 ## Webhooks

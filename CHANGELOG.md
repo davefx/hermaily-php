@@ -8,11 +8,11 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `HermailyApiTransport` for Symfony Mailer: sends through `POST /v1/send` with from, to, cc, bcc, reply-to, subject,
-  text, HTML, attachments, inline images (`content_id`), custom headers, one tag (`TagHeader`), metadata
+  text, HTML, attachments, inline images (`content_id`), custom headers, tags (every `TagHeader`, up to 10), metadata
   (`MetadataHeader`), stream and open/click tracking; returns Hermaily's message id and maps API errors to
   `HttpTransportException` with the error code.
 - `HermailySmtpTransport`: `smtp.hermaily.com`, port 587 (STARTTLS) or 465 (implicit TLS), user `apikey`;
-  `TagHeader` becomes `X-Hermaily-Tag`.
+  each `TagHeader` becomes an `X-Hermaily-Tag` header.
 - `HermailyTransportFactory` with the DSNs `hermaily://`, `hermaily+api://`, `hermaily+smtp://` and `hermaily+smtps://`.
 - `HermailyMailerBundle` for Symfony: registers the transport factory and, with a configured secret, the webhook
   verifier and parser.

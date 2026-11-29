@@ -163,20 +163,22 @@ final class HermailyApiTransportTest extends TestCase
         (new HermailyApiTransport('k', $this->client()))->send($email);
         $body = $this->lastBody();
 
-        self::assertSame('shipping', $body['tag']);
+        self::assertSame(['shipping'], $body['tags']);
+        self::assertArrayNotHasKey('tag', $body);
         self::assertSame(['order_id' => '48213', 'customer' => '7'], $body['metadata']);
         self::assertSame(['X-Entity-Ref-ID' => '48213'], $body['headers']);
     }
 
-    public function testMoreThanOneTagIsRejected(): void
+    public function testEveryTagIsSentInOrderWithoutDuplicates(): void
     {
         $email = $this->email();
-        $email->getHeaders()->add(new TagHeader('a'));
-        $email->getHeaders()->add(new TagHeader('b'));
+        $email->getHeaders()->add(new TagHeader('orders'));
+        $email->getHeaders()->add(new TagHeader('urgent'));
+        $email->getHeaders()->add(new TagHeader('orders'));
 
-        $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('one tag');
         (new HermailyApiTransport('k', $this->client()))->send($email);
+
+        self::assertSame(['orders', 'urgent'], $this->lastBody()['tags']);
     }
 
     public function testHermailyControlHeadersBecomeFields(): void
@@ -193,7 +195,7 @@ final class HermailyApiTransportTest extends TestCase
         self::assertSame('broadcast', $body['stream']);
         self::assertTrue($body['track_opens']);
         self::assertFalse($body['track_clicks']);
-        self::assertSame('newsletter', $body['tag']);
+        self::assertSame(['newsletter'], $body['tags']);
         self::assertArrayNotHasKey('headers', $body);
     }
 

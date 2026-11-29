@@ -85,7 +85,7 @@ final class HermailyServiceProviderTest extends TestCase
         self::assertSame(['lucia@example.com'], $body['to']);
         self::assertSame('Welcome', $body['subject']);
         self::assertSame('<p>Hi Lucía</p>', $body['html']);
-        self::assertSame('welcome', $body['tag']);
+        self::assertSame(['welcome'], $body['tags']);
         self::assertSame(['user_id' => '7'], $body['metadata']);
     }
 

@@ -37,6 +37,7 @@ final class WebhookParserTest extends TestCase
         self::assertSame(['lucia@example.com'], $event->message->to);
         self::assertSame('Your order is on its way', $event->message->subject);
         self::assertSame('shipping', $event->message->tag);
+        self::assertSame(['shipping'], $event->message->tags);
         self::assertSame(['order_id' => '48213'], $event->message->metadata);
         self::assertSame('transactional', $event->message->stream);
         self::assertSame('91342', $event->toArray()['id']);
@@ -105,5 +106,14 @@ final class WebhookParserTest extends TestCase
     {
         $this->expectException(\LogicException::class);
         (new WebhookParser())->verifyAndParse(self::body(), 't=1,v1=x');
+    }
+
+    public function testAllTagsAreRead(): void
+    {
+        $body = '{"id":"1","type":"delivery","occurred_at":"2026-11-29T10:00:00Z","message":{"id":"m","from":"a@acme.example","to":["b@example.com"],"subject":"s","tag":"orders","tags":["orders","urgent"],"metadata":{},"stream":"transactional"},"recipient":"b@example.com","data":{}}';
+        $event = (new WebhookParser())->parse($body);
+
+        self::assertSame(['orders', 'urgent'], $event->message->tags);
+        self::assertSame('orders', $event->message->tag);
     }
 }
