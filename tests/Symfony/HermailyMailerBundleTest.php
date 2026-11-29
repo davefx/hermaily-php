@@ -16,9 +16,15 @@ final class HermailyMailerBundleTest extends TestCase
 {
     private ?TestKernel $kernel = null;
 
+    /** Exception handlers the booted kernel registered (FrameworkBundle on Symfony 6.4 installs its ErrorHandler). */
+    private int $handlersToRestore = 0;
+
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
+        for (; $this->handlersToRestore > 0; --$this->handlersToRestore) {
+            restore_exception_handler();
+        }
         (new Filesystem())->remove(sys_get_temp_dir().'/hermaily-mailer-tests');
         RecordingResponseFactory::$requests = [];
     }
@@ -26,8 +32,12 @@ final class HermailyMailerBundleTest extends TestCase
     /** @param array<string, mixed> $config */
     private function boot(string $dsn, array $config = []): \Symfony\Component\DependencyInjection\ContainerInterface
     {
+        $before = self::currentExceptionHandler();
         $this->kernel = new TestKernel($dsn, $config);
         $this->kernel->boot();
+        if (self::currentExceptionHandler() !== $before) {
+            ++$this->handlersToRestore;
+        }
         $container = $this->kernel->getContainer()->get('test.service_container');
         self::assertInstanceOf(\Symfony\Component\DependencyInjection\ContainerInterface::class, $container);
 
@@ -85,5 +95,13 @@ final class HermailyMailerBundleTest extends TestCase
 
         self::assertFalse($container->has(WebhookSignatureVerifier::class));
         self::assertInstanceOf(WebhookParser::class, $container->get(WebhookParser::class));
+    }
+
+    private static function currentExceptionHandler(): mixed
+    {
+        $handler = set_exception_handler(null);
+        restore_exception_handler();
+
+        return $handler;
     }
 }
