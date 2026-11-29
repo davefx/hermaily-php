@@ -10,8 +10,8 @@
 
 ## Requirements
 
-- PHP 8.1 or later
-- Symfony Mailer 6.4, 7.x or 8.x (Symfony 6.4+ apps, or Laravel 10, 11 and 12, which use Symfony Mailer)
+- PHP 8.2 or later
+- Symfony Mailer 6.4, 7.x or 8.x (Symfony 6.4+ apps, or Laravel 11 and 12, which use Symfony Mailer)
 - A Hermaily API key (`hm_...`) for a verified domain: https://app.hermaily.com/api-keys
 
 ## Install

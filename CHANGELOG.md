@@ -16,7 +16,7 @@ All notable changes to this project are documented here. The format follows
 - `HermailyTransportFactory` with the DSNs `hermaily://`, `hermaily+api://`, `hermaily+smtp://` and `hermaily+smtps://`.
 - `HermailyMailerBundle` for Symfony: registers the transport factory and, with a configured secret, the webhook
   verifier and parser.
-- `HermailyServiceProvider` for Laravel 10, 11 and 12 (auto-discovered): the `hermaily` mail transport and the
+- `HermailyServiceProvider` for Laravel 11 and 12 (auto-discovered): the `hermaily` mail transport and the
   webhook services.
 - `WebhookSignatureVerifier` (`X-Hermaily-Signature`, constant-time comparison, timestamp tolerance) and
   `WebhookParser` with typed `WebhookEvent`, `WebhookMessage` and `EventType`.

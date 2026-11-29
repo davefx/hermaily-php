@@ -11,8 +11,8 @@ webhooks de Hermaily.
 
 ## Requisitos
 
-- PHP 8.1 o posterior
-- Symfony Mailer 6.4, 7.x u 8.x (aplicaciones Symfony 6.4+, o Laravel 10, 11 y 12, que usan Symfony Mailer)
+- PHP 8.2 o posterior
+- Symfony Mailer 6.4, 7.x u 8.x (aplicaciones Symfony 6.4+, o Laravel 11 y 12, que usan Symfony Mailer)
 - Una clave de API de Hermaily (`hm_...`) de un dominio verificado: https://app.hermaily.com/api-keys
 
 ## Instalación
